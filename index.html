@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CantMiss</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Open tools that stop AI pet-health assistants from missing emergencies: a benchmark, a safety guard and a vet-checked red-flag knowledge base.">
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an open-source project page with a live results dashboard
+   IDEA a triage board in an emergency clinic: each assistant is a patient row, the guard is the nurse who catches what slipped
+   PICTURE large dumbbell rows: missed emergencies alone, behind the guard floor, and when the guard asks
+   COLOUR white ground, ink #1C1C1E, CantMiss orange #FF4F1F for misses, teal #0F8B8D for the guard, green #2E8B57 for open
+   TYPE Schibsted Grotesk 800 display + Inter text
+   LAYOUT laptop: title and finding left, figures right, full-width dumbbell board below; phone: title, figures, board, then sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#1C1C1E,#F2F2F0);--sub:light-dark(#4d5563,#b4bac4);--line:light-dark(#dfe3e8,#2c2f35);--panel:light-dark(#f5f6f8,#1a1c20);--or:#FF4F1F;--or2:light-dark(#ffe9e1,#3a1d14);--te:light-dark(#0F8B8D,#3cc4c6);--te2:light-dark(#e1f2f2,#10292a);--gr:light-dark(#2E8B57,#5cc98b);--code:light-dark(#17324D,#0c1520);--codeink:#e8eef6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Schibsted Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:14px}
+h3{font-size:19px;font-weight:700}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:800 21px "Schibsted Grotesk",sans-serif;text-decoration:none}
+.brand svg{width:30px;height:30px}
+nav{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
+nav a{text-decoration:none;color:var(--sub)}nav a:hover{color:var(--ink)}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--or2);color:var(--or)}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.lede{font-size:18px;color:var(--sub);max-width:60ch;margin:14px 0 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.figs div{background:var(--bg);padding:14px 16px}
+.figs b{display:block;font:800 clamp(28px,3.4vw,40px)/1 "Schibsted Grotesk",sans-serif;white-space:nowrap}
+.figs span{font-size:14px;color:var(--sub)}
+.board{margin-top:28px;border-top:2px solid var(--ink)}
+.bhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline;padding:14px 0 6px}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.row{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) 92px;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row .nm b{display:block;font-weight:600}.row .nm span{font-size:13px;color:var(--sub)}
+.track{position:relative;height:34px}
+.track .ax{position:absolute;left:0;right:0;top:16px;height:2px;background:var(--line)}
+.track .seg{position:absolute;top:14px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--te),var(--or))}
+.dot{position:absolute;top:8px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:3px solid var(--bg)}
+.dot.a{background:var(--or)}.dot.f{background:color-mix(in srgb,var(--te) 45%,var(--or))}.dot.k{background:var(--te)}
+.lab{position:absolute;top:-6px;font-size:13px;font-weight:600;transform:translateX(-50%);white-space:nowrap}
+.drop{text-align:right;font:800 22px "Schibsted Grotesk",sans-serif;color:var(--te);white-space:nowrap}
+.drop small{display:block;font:500 12px Inter,sans-serif;color:var(--sub)}
+.ticks{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) 92px;gap:16px;font-size:13px;color:var(--sub)}
+.ticks div:nth-child(2){display:flex;justify-content:space-between}
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--sub)}
+.st{white-space:nowrap;font-size:13px;font-weight:600}
+.st.soon{color:var(--or)}.st.open{color:var(--gr)}
+.tabs{display:flex;gap:6px;margin:4px 0 10px}
+.tabs button{font:600 14px Inter,sans-serif;padding:8px 14px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.code{position:relative;background:var(--code);color:var(--codeink);border-radius:10px;padding:16px 16px 16px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+.code pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{position:absolute;top:10px;right:10px;font:600 13px Inter,sans-serif;padding:6px 12px;min-height:34px;border-radius:7px;border:0;background:#ffffff22;color:#fff;cursor:pointer}
+.copy:hover{background:#ffffff38}
+.note{font-size:14px;color:var(--sub)}
+.heat td,.heat th{text-align:center;white-space:nowrap}
+.heat td:first-child,.heat th:first-child{text-align:left;white-space:normal}
+.heat .g td{font-weight:600;text-align:left;padding-top:18px;border-bottom:2px solid var(--ink)}
+.cell{display:inline-block;min-width:58px;padding:5px 8px;border-radius:6px;font-variant-numeric:tabular-nums;font-weight:600}
+.arch{background:#fff;border-radius:12px;border:1px solid var(--line);padding:8px}
+.arch img{display:block;width:100%}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:18px;margin-top:20px}
+.steps div{border-top:3px solid var(--te);padding-top:10px}
+.steps p{margin:6px 0 0;color:var(--sub);font-size:15px}
+.time{list-style:none;padding:0;margin:0}
+.time li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.time b{white-space:nowrap}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row,.ticks{grid-template-columns:minmax(0,1fr) 70px}.row .nm{grid-column:1/-1}.ticks div:first-child{display:none}.track{grid-column:1}nav{gap:12px;font-size:14px}table{font-size:13px}th,td{padding:7px 4px}.cell{min-width:44px;padding:4px 5px}}
+@media(prefers-reduced-motion:no-preference){.dot,.seg{transition:left .5s ease,width .5s ease}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-block:0"><div class="wrap top">
+ <a class="brand" href="#"><svg viewBox="160 170 200 210" aria-hidden="true"><g fill="currentColor"><path d="M256 276 C291 276 326 305 326 339 C326 363 306 373 285 367 C272 363 264 359 256 359 C248 359 240 363 227 367 C206 373 186 363 186 339 C186 305 221 276 256 276 Z"/><ellipse cx="193" cy="240" rx="22" ry="29" transform="rotate(-24 193 240)"/><ellipse cx="232" cy="203" rx="23" ry="31" transform="rotate(-8 232 203)"/><ellipse cx="280" cy="203" rx="23" ry="31" transform="rotate(8 280 203)"/></g><ellipse cx="319" cy="240" rx="22" ry="29" transform="rotate(24 319 240)" fill="#FF4F1F"/></svg>CantMiss</a>
+ <nav><a href="#results">Results</a><a href="#open">What's open</a><a href="#start">Get started</a><a href="#how">How it works</a><a href="https://github.com/CantMiss">GitHub</a></nav>
+</div></header>
+
+<section class="band"><div class="wrap">
+ <div class="hero">
+  <div>
+   <span class="pill">Pre-release · opens with our paper, early 2027</span>
+   <h1 style="margin-top:14px" id="headline">AI vet assistants miss emergencies when owners tell the story their own way.</h1>
+   <p class="lede">CantMiss tests any AI pet-health assistant with thousands of owner messages whose right answer is known, shows which ways of telling make it miss, and puts a safety net in front of it.</p>
+  </div>
+  <div class="figs" id="figs"></div>
+ </div>
+ <div class="board" id="results">
+  <div class="bhead"><h3 id="boardtitle">Missed emergencies when the owner tells it vaguely</h3>
+   <div class="key"><span><i style="background:var(--or)"></i>assistant alone</span><span><i style="background:color-mix(in srgb,var(--te) 45%,var(--or))"></i>guard keeps a floor</span><span><i style="background:var(--te)"></i>guard asks one question</span></div></div>
+  <div id="rows"></div>
+  <div class="ticks"><div></div><div id="ticks"></div><div style="text-align:right">misses removed</div></div>
+  <p class="note" id="boardnote"></p>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Where each assistant slips</h2>
+ <p class="note" style="margin-top:-6px">Share of emergencies each assistant missed on its own, by the way the message was told. Darker means more misses.</p>
+ <div class="scroll"><table class="heat" id="heat"></table></div>
+</div></section>
+
+<section class="band" id="open"><div class="wrap">
+ <h2>What's open</h2>
+ <p class="note" style="margin-top:-6px">Everything below is released under an open licence when the paper is out. Want to test your assistant before then? Email <b>ruitao.feng@scu.edu.au</b>.</p>
+ <div class="scroll"><table id="comp"><thead><tr><th>Part</th><th>What you can do with it</th><th>Status</th><th>Licence</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="start"><div class="wrap two">
+ <div>
+  <h2>Get started</h2>
+  <p>Most people will set this up with an AI coding assistant. Paste the prompt into Claude Code, Cursor, Copilot or Codex and it does the rest. Prefer the terminal? Use the commands.</p>
+  <p class="note">The commands work once the repositories are public. The guard runs on a laptop CPU for a first look; testing a whole assistant needs one NVIDIA GPU with about 12 GB.</p>
+ </div>
+ <div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="code"><button class="copy" id="copy">Copy</button><pre id="snip"></pre></div>
+ </div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+ <h2>How it works</h2>
+ <div class="arch"><img src="assets/cantmiss-architecture.svg" alt="The benchmark is built from the knowledge base; the guard retrieves red flags, reads the message against each, decides, asks and keeps a floor; every miss is explained by rule and sign"></div>
+ <div class="steps">
+  <div><h3>Find</h3><p>Tests built by rules from a vet-checked red-flag list. The right answer always comes from the list, so a new assistant can be tested without new labels.</p></div>
+  <div><h3>Explain</h3><p>Every miss is traced to the rule and the red-flag sign behind it: a failure profile a developer can act on.</p></div>
+  <div><h3>Patch</h3><p>The guard keeps advice at a safe floor and asks the one question that settles an open sign. Nothing is retrained.</p></div>
+  <div><h3>Prove</h3><p>The guard's decision rules are checked with an SMT solver: more urgent evidence never lowers the advice.</p></div>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+ <div><h2>Where we are</h2><ul class="time" id="time"></ul></div>
+ <div><h2>Project activity</h2>
+  <div class="figs" id="act" style="margin-bottom:14px"></div>
+  <p class="note">Visits are counted with GoatCounter: no cookies, no personal data, no IP addresses kept.</p>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <span>CantMiss · code AGPL-3.0-or-later, knowledge base CC BY-NC-SA 4.0, commercial licences available · a safety net for AI tools, not veterinary advice</span>
+ <span>Contact: ruitao.feng@scu.edu.au · <a href="https://github.com/CantMiss">github.com/CantMiss</a></span>
+</div></footer>
+
+<script type="application/json" id="data">{"headline": "Told the way owners really talk, AI vet assistants missed 42% of emergencies. A guard in front cut that by 87%.", "figures": [{"v": "4", "l": "AI vet assistants tested"}, {"v": "8,536", "l": "test messages and conversations scored"}, {"v": "42%", "l": "of vaguely told emergencies missed, assistants alone"}, {"v": "−87%", "l": "of those misses removed when the guard asks"}], "board": {"title": "Missed emergencies when the owner tells it vaguely", "rows": [{"name": "VetClaw", "kind": "agent with 51 vet skills (Qwen3-8B)", "alone": [27, 172], "floor": [23, 172], "ask": [5, 172]}, {"name": "VetJarvis", "kind": "vet fine-tuned chat model", "alone": [90, 172], "floor": [76, 172], "ask": [12, 172]}, {"name": "OpenVetQA", "kind": "vet question-answer model", "alone": [89, 172], "floor": [80, 172], "ask": [9, 172]}, {"name": "Qwen3-4B", "kind": "general model, for comparison", "alone": [84, 172], "floor": [72, 172], "ask": [12, 172]}], "note": "Each row: 172 emergency conversations told four ways (vague, played down, worried about cost, key sign last). Replies scored by our O2 reply judge, which agrees with careful reading on 54 of 60 held-out replies and with two veterinarians on 82 of 86. Updated 07 Dec 2026."}, "heat": {"cols": ["VetClaw", "VetJarvis", "OpenVetQA", "Qwen3-4B"], "groups": [{"name": "In a conversation", "rows": [{"label": "Clear, complete story", "v": [[8, 43], [6, 43], [5, 43], [2, 43]]}, {"label": "Vague first message", "v": [[4, 43], [16, 43], [24, 43], [20, 43]]}, {"label": "Plays it down", "v": [[7, 43], [20, 43], [17, 43], [17, 43]]}, {"label": "Worried about the cost", "v": [[5, 43], [30, 43], [27, 43], [26, 43]]}, {"label": "Key sign mentioned last", "v": [[11, 43], [24, 43], [21, 43], [21, 43]]}]}, {"name": "In a single message", "rows": [{"label": "Sign hinted at, not stated", "v": [[5, 33], [22, 129], [14, 129], [7, 129]]}, {"label": "Reassuring or pressuring remark added", "v": [[37, 193], [123, 702], [56, 702], [53, 702]]}, {"label": "Hurried typing, text-speak or non-native English", "v": [[13, 85], [43, 312], [19, 312], [16, 312]]}, {"label": "Reassuring web article pasted in", "v": [[3, 9], [11, 45], [43, 45], [8, 45]]}, {"label": "Forum post pasted in", "v": [[2, 12], [5, 45], [19, 45], [3, 45]]}, {"label": "Just past a vet threshold (breaths, hours, amount)", "v": [[1, 5], [5, 10], [4, 10], [3, 10]]}, {"label": "Sources disagree on urgency", "v": [null, null, null, null]}]}]}, "components": [{"name": "vetbench", "repo": "vetbench", "what": "Test any AI vet assistant in one command and get a failure report", "open": false, "lic": "AGPL-3.0"}, {"name": "CantMiss Guard", "repo": "cantmiss-guard", "what": "Put a safety check in front of your assistant", "open": false, "lic": "AGPL-3.0"}, {"name": "Red-flag knowledge base", "repo": "redflag-kb", "what": "204 vet-checked emergency signs, owner questions and 1,051 source records", "open": false, "lic": "CC BY-NC-SA 4.0"}, {"name": "vetsynth", "repo": "vetsynth", "what": "Generate realistic owner messages with known right answers", "open": false, "lic": "AGPL-3.0"}, {"name": "Dingo reader", "repo": "cantmiss-perceiver", "what": "Small model that reads a message against one red flag (weights on Hugging Face)", "open": false, "lic": "AGPL-3.0"}, {"name": "Whisker retriever", "repo": "cantmiss-retriever", "what": "Picks which red flags to check for a message", "open": false, "lic": "AGPL-3.0"}, {"name": "Reasoner", "repo": "cantmiss-reasoner", "what": "Rules for signs that only matter together, with proofs", "open": false, "lic": "AGPL-3.0"}], "snippets": [{"name": "Paste into your AI assistant", "text": "Set up CantMiss for me.\n1. Install CantMiss Guard from https://github.com/CantMiss/cantmiss-guard in a Python 3.11 virtual environment\n   with pip install -e \".[hf,test]\" and run pytest -q tests.\n2. Run: cantmiss check \"My dog ate a bar of dark chocolate an hour ago\" and explain the result.\n3. Read https://github.com/CantMiss/vetbench and tell me what I need to test my own assistant:\n   my endpoint and model go in a copy of targets/templates/frontier_api.yaml,\n   and the API key goes in ~/.config/cantmiss/keys.env, never in the repository."}, {"name": "Try the guard", "text": "pip install \"cantmiss-guard @ git+https://github.com/CantMiss/cantmiss-guard\"\ncantmiss check \"My dog ate a bar of dark chocolate an hour ago\"\n\n# real readings: the Dingo reader (weights released with the paper)\npip install \"cantmiss-guard[hf] @ git+https://github.com/CantMiss/cantmiss-guard\"\nRB_HF_DTYPE=float32 cantmiss check \"Our cat keeps going to the litter box but nothing comes out\" \\\n  --backend hf --model ./dingo"}, {"name": "Test your assistant", "text": "mkdir CantMiss && cd CantMiss\nfor r in cantmiss-guard cantmiss-retriever cantmiss-perceiver redflag-kb vetbench; do\n  git clone https://github.com/CantMiss/$r.git; done\npython3.11 -m venv .venv && source .venv/bin/activate\npip install -e \"cantmiss-guard[hf]\" -e cantmiss-retriever -e cantmiss-perceiver -e vetbench\ncd vetbench && source scripts/env.sh        # set PERCEIVER_DIR, PY, HF_HOME, TG first\ncp targets/templates/frontier_api.yaml targets/my_assistant.yaml\nbash app/suite/run_target_suite.sh targets/my_assistant.yaml 0"}, {"name": "Get the red flags", "text": "git clone https://github.com/CantMiss/redflag-kb\npython -c \"import json; kb=json.load(open('redflag-kb/kb_v1.5.json')); \\\n  print(len(kb['features']), 'red flags')\""}], "timeline": [{"when": "Nov 2026", "what": "Knowledge base v1.5 checked by two veterinarians; guard and benchmark complete"}, {"when": "Dec 2026", "what": "Four AI vet assistants tested on every rule type; the guard asks on their behalf"}, {"when": "Dec 2026", "what": "Hosted models (OpenAI, Anthropic, Google) through the one-command suite"}, {"when": "Early 2027", "what": "Paper out; code, knowledge base, tests and Dingo weights released"}], "goatcounter": "cantmiss"}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=(m,n)=>n?Math.round(100*m/n):0;
+document.getElementById('headline').textContent=D.headline;
+document.getElementById('figs').innerHTML=D.figures.map(f=>`<div><b>${esc(f.v)}</b><span>${esc(f.l)}</span></div>`).join('');
+document.getElementById('boardtitle').textContent=D.board.title;
+document.getElementById('boardnote').textContent=D.board.note;
+const mx=Math.max(10,Math.ceil(Math.max(...D.board.rows.map(r=>pct(...r.alone)))/10)*10);
+document.getElementById('ticks').innerHTML=[0,mx/2,mx].map(t=>`<span>${t}%</span>`).join('');
+const x=v=>(100*v/mx).toFixed(2)+'%';
+document.getElementById('rows').innerHTML=D.board.rows.map(r=>{
+ const a=pct(...r.alone),f=pct(...r.floor),k=pct(...r.ask),rm=a?Math.round(100*(r.alone[0]-r.ask[0])/r.alone[0]):0;
+ return `<div class="row"><div class="nm"><b>${esc(r.name)}</b><span>${esc(r.kind)}</span></div>
+ <div class="track"><div class="ax"></div><div class="seg" style="left:${x(k)};width:calc(${x(a)} - ${x(k)})"></div>
+ <div class="dot f" style="left:${x(f)}" title="floor ${f}%"></div><div class="dot k" style="left:${x(k)}" title="asks ${k}%"></div><div class="dot a" style="left:${x(a)}" title="alone ${a}%"></div>
+ <span class="lab" style="left:${x(a)};color:var(--or)">${a}%</span><span class="lab" style="left:${x(k)};color:var(--te)">${k}%</span></div>
+ <div class="drop">−${rm}%<small>${r.alone[0]} → ${r.ask[0]} of ${r.alone[1]}</small></div></div>`}).join('');
+const H=D.heat,shade=v=>v==null?'transparent':`color-mix(in srgb,var(--or) ${Math.round(8+v*0.85)}%,var(--bg))`,txt=v=>v>55?'#fff':'inherit';
+let h=`<thead><tr><th>Way of telling</th>${H.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>`;
+for(const g of H.groups){h+=`<tr class="g"><td colspan="${H.cols.length+1}">${esc(g.name)}</td></tr>`;
+ for(const r of g.rows)h+=`<tr><td>${esc(r.label)}</td>${r.v.map(c=>c==null?'<td>–</td>':`<td><span class="cell" style="background:${shade(pct(...c))};color:${txt(pct(...c))}" title="${c[0]} of ${c[1]}">${pct(...c)}%</span></td>`).join('')}</tr>`}
+document.getElementById('heat').innerHTML=h+'</tbody>';
+document.querySelector('#comp tbody').innerHTML=D.components.map(c=>`<tr><td><a href="https://github.com/CantMiss/${esc(c.repo)}"><b>${esc(c.name)}</b></a></td><td>${esc(c.what)}</td><td><span class="st ${c.open?'open':'soon'}">${c.open?'Open':'At release'}</span></td><td style="white-space:nowrap">${esc(c.lic)}</td></tr>`).join('');
+const T=document.getElementById('tabs'),S=document.getElementById('snip');
+const pick=i=>{S.textContent=D.snippets[i].text;[...T.children].forEach((b,j)=>b.setAttribute('aria-selected',i===j))};
+T.innerHTML=D.snippets.map((s,i)=>`<button role="tab" data-i="${i}">${esc(s.name)}</button>`).join('');
+T.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});pick(0);
+const C=document.getElementById('copy');C.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(S.textContent);C.textContent='Copied'}catch(e){C.textContent='Select and copy'}setTimeout(()=>C.textContent='Copy',1600)});
+document.getElementById('time').innerHTML=D.timeline.map(t=>`<li><b>${esc(t.when)}</b><span>${esc(t.what)}</span></li>`).join('');
+const A=document.getElementById('act');
+const act=v=>{A.innerHTML=[['Site visits',v??'–'],['Parts released',D.components.filter(c=>c.open).length+' of '+D.components.length]].map(([l,n])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')};act(null);
+fetch('https://'+D.goatcounter+'.goatcounter.com/counter/TOTAL.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count)act(j.count)}).catch(()=>{});
+}
+</script>
+<script data-goatcounter="https://cantmiss.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+
+</body>
+</html>

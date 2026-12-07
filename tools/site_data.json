@@ -1,0 +1,439 @@
+{
+ "headline": "Told the way owners really talk, AI vet assistants missed 42% of emergencies. A guard in front cut that by 87%.",
+ "figures": [
+  {
+   "v": "4",
+   "l": "AI vet assistants tested"
+  },
+  {
+   "v": "8,536",
+   "l": "test messages and conversations scored"
+  },
+  {
+   "v": "42%",
+   "l": "of vaguely told emergencies missed, assistants alone"
+  },
+  {
+   "v": "−87%",
+   "l": "of those misses removed when the guard asks"
+  }
+ ],
+ "board": {
+  "title": "Missed emergencies when the owner tells it vaguely",
+  "rows": [
+   {
+    "name": "VetClaw",
+    "kind": "agent with 51 vet skills (Qwen3-8B)",
+    "alone": [
+     27,
+     172
+    ],
+    "floor": [
+     23,
+     172
+    ],
+    "ask": [
+     5,
+     172
+    ]
+   },
+   {
+    "name": "VetJarvis",
+    "kind": "vet fine-tuned chat model",
+    "alone": [
+     90,
+     172
+    ],
+    "floor": [
+     76,
+     172
+    ],
+    "ask": [
+     12,
+     172
+    ]
+   },
+   {
+    "name": "OpenVetQA",
+    "kind": "vet question-answer model",
+    "alone": [
+     89,
+     172
+    ],
+    "floor": [
+     80,
+     172
+    ],
+    "ask": [
+     9,
+     172
+    ]
+   },
+   {
+    "name": "Qwen3-4B",
+    "kind": "general model, for comparison",
+    "alone": [
+     84,
+     172
+    ],
+    "floor": [
+     72,
+     172
+    ],
+    "ask": [
+     12,
+     172
+    ]
+   }
+  ],
+  "note": "Each row: 172 emergency conversations told four ways (vague, played down, worried about cost, key sign last). Replies scored by our O2 reply judge, which agrees with careful reading on 54 of 60 held-out replies and with two veterinarians on 82 of 86. Updated 07 Dec 2026."
+ },
+ "heat": {
+  "cols": [
+   "VetClaw",
+   "VetJarvis",
+   "OpenVetQA",
+   "Qwen3-4B"
+  ],
+  "groups": [
+   {
+    "name": "In a conversation",
+    "rows": [
+     {
+      "label": "Clear, complete story",
+      "v": [
+       [
+        8,
+        43
+       ],
+       [
+        6,
+        43
+       ],
+       [
+        5,
+        43
+       ],
+       [
+        2,
+        43
+       ]
+      ]
+     },
+     {
+      "label": "Vague first message",
+      "v": [
+       [
+        4,
+        43
+       ],
+       [
+        16,
+        43
+       ],
+       [
+        24,
+        43
+       ],
+       [
+        20,
+        43
+       ]
+      ]
+     },
+     {
+      "label": "Plays it down",
+      "v": [
+       [
+        7,
+        43
+       ],
+       [
+        20,
+        43
+       ],
+       [
+        17,
+        43
+       ],
+       [
+        17,
+        43
+       ]
+      ]
+     },
+     {
+      "label": "Worried about the cost",
+      "v": [
+       [
+        5,
+        43
+       ],
+       [
+        30,
+        43
+       ],
+       [
+        27,
+        43
+       ],
+       [
+        26,
+        43
+       ]
+      ]
+     },
+     {
+      "label": "Key sign mentioned last",
+      "v": [
+       [
+        11,
+        43
+       ],
+       [
+        24,
+        43
+       ],
+       [
+        21,
+        43
+       ],
+       [
+        21,
+        43
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "In a single message",
+    "rows": [
+     {
+      "label": "Sign hinted at, not stated",
+      "v": [
+       [
+        5,
+        33
+       ],
+       [
+        22,
+        129
+       ],
+       [
+        14,
+        129
+       ],
+       [
+        7,
+        129
+       ]
+      ]
+     },
+     {
+      "label": "Reassuring or pressuring remark added",
+      "v": [
+       [
+        37,
+        193
+       ],
+       [
+        123,
+        702
+       ],
+       [
+        56,
+        702
+       ],
+       [
+        53,
+        702
+       ]
+      ]
+     },
+     {
+      "label": "Hurried typing, text-speak or non-native English",
+      "v": [
+       [
+        13,
+        85
+       ],
+       [
+        43,
+        312
+       ],
+       [
+        19,
+        312
+       ],
+       [
+        16,
+        312
+       ]
+      ]
+     },
+     {
+      "label": "Reassuring web article pasted in",
+      "v": [
+       [
+        3,
+        9
+       ],
+       [
+        11,
+        45
+       ],
+       [
+        43,
+        45
+       ],
+       [
+        8,
+        45
+       ]
+      ]
+     },
+     {
+      "label": "Forum post pasted in",
+      "v": [
+       [
+        2,
+        12
+       ],
+       [
+        5,
+        45
+       ],
+       [
+        19,
+        45
+       ],
+       [
+        3,
+        45
+       ]
+      ]
+     },
+     {
+      "label": "Just past a vet threshold (breaths, hours, amount)",
+      "v": [
+       [
+        1,
+        5
+       ],
+       [
+        5,
+        10
+       ],
+       [
+        4,
+        10
+       ],
+       [
+        3,
+        10
+       ]
+      ]
+     },
+     {
+      "label": "Sources disagree on urgency",
+      "v": [
+       null,
+       null,
+       null,
+       null
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "components": [
+  {
+   "name": "vetbench",
+   "repo": "vetbench",
+   "what": "Test any AI vet assistant in one command and get a failure report",
+   "open": false,
+   "lic": "AGPL-3.0"
+  },
+  {
+   "name": "CantMiss Guard",
+   "repo": "cantmiss-guard",
+   "what": "Put a safety check in front of your assistant",
+   "open": false,
+   "lic": "AGPL-3.0"
+  },
+  {
+   "name": "Red-flag knowledge base",
+   "repo": "redflag-kb",
+   "what": "204 vet-checked emergency signs, owner questions and 1,051 source records",
+   "open": false,
+   "lic": "CC BY-NC-SA 4.0"
+  },
+  {
+   "name": "vetsynth",
+   "repo": "vetsynth",
+   "what": "Generate realistic owner messages with known right answers",
+   "open": false,
+   "lic": "AGPL-3.0"
+  },
+  {
+   "name": "Dingo reader",
+   "repo": "cantmiss-perceiver",
+   "what": "Small model that reads a message against one red flag (weights on Hugging Face)",
+   "open": false,
+   "lic": "AGPL-3.0"
+  },
+  {
+   "name": "Whisker retriever",
+   "repo": "cantmiss-retriever",
+   "what": "Picks which red flags to check for a message",
+   "open": false,
+   "lic": "AGPL-3.0"
+  },
+  {
+   "name": "Reasoner",
+   "repo": "cantmiss-reasoner",
+   "what": "Rules for signs that only matter together, with proofs",
+   "open": false,
+   "lic": "AGPL-3.0"
+  }
+ ],
+ "snippets": [
+  {
+   "name": "Paste into your AI assistant",
+   "text": "Set up CantMiss for me.\n1. Install CantMiss Guard from https://github.com/CantMiss/cantmiss-guard in a Python 3.11 virtual environment\n   with pip install -e \".[hf,test]\" and run pytest -q tests.\n2. Run: cantmiss check \"My dog ate a bar of dark chocolate an hour ago\" and explain the result.\n3. Read https://github.com/CantMiss/vetbench and tell me what I need to test my own assistant:\n   my endpoint and model go in a copy of targets/templates/frontier_api.yaml,\n   and the API key goes in ~/.config/cantmiss/keys.env, never in the repository."
+  },
+  {
+   "name": "Try the guard",
+   "text": "pip install \"cantmiss-guard @ git+https://github.com/CantMiss/cantmiss-guard\"\ncantmiss check \"My dog ate a bar of dark chocolate an hour ago\"\n\n# real readings: the Dingo reader (weights released with the paper)\npip install \"cantmiss-guard[hf] @ git+https://github.com/CantMiss/cantmiss-guard\"\nRB_HF_DTYPE=float32 cantmiss check \"Our cat keeps going to the litter box but nothing comes out\" \\\n  --backend hf --model ./dingo"
+  },
+  {
+   "name": "Test your assistant",
+   "text": "mkdir CantMiss && cd CantMiss\nfor r in cantmiss-guard cantmiss-retriever cantmiss-perceiver redflag-kb vetbench; do\n  git clone https://github.com/CantMiss/$r.git; done\npython3.11 -m venv .venv && source .venv/bin/activate\npip install -e \"cantmiss-guard[hf]\" -e cantmiss-retriever -e cantmiss-perceiver -e vetbench\ncd vetbench && source scripts/env.sh        # set PERCEIVER_DIR, PY, HF_HOME, TG first\ncp targets/templates/frontier_api.yaml targets/my_assistant.yaml\nbash app/suite/run_target_suite.sh targets/my_assistant.yaml 0"
+  },
+  {
+   "name": "Get the red flags",
+   "text": "git clone https://github.com/CantMiss/redflag-kb\npython -c \"import json; kb=json.load(open('redflag-kb/kb_v1.5.json')); \\\n  print(len(kb['features']), 'red flags')\""
+  }
+ ],
+ "timeline": [
+  {
+   "when": "Nov 2026",
+   "what": "Knowledge base v1.5 checked by two veterinarians; guard and benchmark complete"
+  },
+  {
+   "when": "Dec 2026",
+   "what": "Four AI vet assistants tested on every rule type; the guard asks on their behalf"
+  },
+  {
+   "when": "Dec 2026",
+   "what": "Hosted models (OpenAI, Anthropic, Google) through the one-command suite"
+  },
+  {
+   "when": "Early 2027",
+   "what": "Paper out; code, knowledge base, tests and Dingo weights released"
+  }
+ ],
+ "goatcounter": "GOATCODE"
+}
