@@ -190,7 +190,7 @@ const C=document.getElementById('copy');C.addEventListener('click',async()=>{try
 document.getElementById('time').innerHTML=D.timeline.map(t=>`<li><b>${esc(t.when)}</b><span>${esc(t.what)}</span></li>`).join('');
 const A=document.getElementById('act');
 const act=v=>{A.innerHTML=[['Site visits',v??'–'],['Parts released',D.components.filter(c=>c.open).length+' of '+D.components.length]].map(([l,n])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')};act(null);
-fetch('https://'+D.goatcounter+'.goatcounter.com/counter/TOTAL.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count)act(j.count)}).catch(()=>{});
+fetch('https://'+D.goatcounter+'.goatcounter.com/counter/%2F.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count)act(j.count)}).catch(()=>{});
 }
 </script>
 <script data-goatcounter="https://GOATCODE.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
